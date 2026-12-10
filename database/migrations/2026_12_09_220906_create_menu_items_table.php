@@ -13,8 +13,11 @@ return new class extends Migration
     {
         Schema::create('menu_items', function (Blueprint $table) {
             $table->id();
+            $table->string('name');
+            $table->integer('price');
             $table->timestamps();
         });
+
     }
 
     /**
