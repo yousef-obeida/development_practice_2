@@ -11,7 +11,9 @@
         </div>
         <div class="page-actions">
             <a class="button button-secondary" href="{{ route('sections.index') }}">Back to sections</a>
-            <a class="button button-primary" href="{{ route('sections.edit', $section) }}">Edit section</a>
+            @auth('employee')
+                <a class="button button-primary" href="{{ route('sections.edit', $section) }}">Edit section</a>
+            @endauth
         </div>
     </header>
 
@@ -40,8 +42,10 @@
         @else
             <div class="empty-state">
                 <h2>No menu items in this section</h2>
-                <p>Add a menu item and select this section to see it here.</p>
-                <a class="button button-primary" href="{{ route('menuitems.create') }}">Add menu item</a>
+                <p>Menu items assigned to this section will appear here.</p>
+                @auth('employee')
+                    <a class="button button-primary" href="{{ route('menuitems.create') }}">Add menu item</a>
+                @endauth
             </div>
         @endif
     </section>

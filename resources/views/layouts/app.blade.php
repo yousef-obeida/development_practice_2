@@ -97,6 +97,22 @@
             color: var(--ink);
         }
 
+        .main-nav-form {
+            display: flex;
+        }
+
+        .main-nav-form .button {
+            min-height: 38px;
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+        }
+
+        .main-nav-form .button:hover {
+            background: var(--surface-muted);
+            color: var(--ink);
+        }
+
         .shell {
             padding-block: 42px 72px;
         }
@@ -530,6 +546,24 @@
                 <a href="{{ route('sections.index') }}" @if (request()->routeIs('sections.*')) aria-current="page" @endif>Sections</a>
                 <a href="{{ route('employees.index') }}" @if (request()->routeIs('employees.*')) aria-current="page" @endif>Employees</a>
                 <a href="{{ route('cart.index') }}" @if (request()->routeIs('cart.*')) aria-current="page" @endif>Cart</a>
+                @guest('employee')
+                    <a href="{{ route('employees.login') }}" @if (request()->routeIs('employees.login')) aria-current="page" @endif>Employee login</a>
+                @endguest
+                @auth('employee')
+                    <form class="main-nav-form" action="{{ route('employees.logout') }}" method="POST">
+                        @csrf
+                        <button class="button" type="submit">Employee logout</button>
+                    </form>
+                @endauth
+                @guest('customer')
+                    <a href="{{ route('customer.login') }}" @if (request()->routeIs('customer.login')) aria-current="page" @endif>Customer login</a>
+                @endguest
+                @auth('customer')
+                    <form class="main-nav-form" action="{{ route('customer.logout') }}" method="POST">
+                        @csrf
+                        <button class="button" type="submit">Customer logout</button>
+                    </form>
+                @endauth
             </nav>
         </div>
     </header>
@@ -537,6 +571,10 @@
     <main class="shell">
         @if (session('success'))
             <div class="notice notice-success" role="status">{{ session('success') }}</div>
+        @endif
+
+        @if (session('error'))
+            <div class="notice notice-error" role="alert">{{ session('error') }}</div>
         @endif
 
         @if ($errors->any())

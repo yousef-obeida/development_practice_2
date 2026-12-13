@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreEmployeeRequest;
 use App\Http\Requests\UpdateEmployeeRequest;
 use App\Models\Employee;
-use Illuminate\Container\Attributes\Storage;
+use Illuminate\Support\Facades\Auth;
 
 class EmployeeController extends Controller
 {
@@ -14,6 +14,8 @@ class EmployeeController extends Controller
      */
     public function index()
     {
+        abort_unless(Auth::guard('employee')->check() && Auth::guard('employee')->user()->role === 'admin', 403);
+
         $employees = Employee::all();
 
         return view('employees.index', ['employees' => $employees]);
@@ -24,6 +26,8 @@ class EmployeeController extends Controller
      */
     public function create()
     {
+        abort_unless(Auth::guard('employee')->check() && Auth::guard('employee')->user()->role === 'admin', 403);
+
         return view('employees.create');
     }
 
@@ -32,6 +36,8 @@ class EmployeeController extends Controller
      */
     public function store(StoreEmployeeRequest $request)
     {
+        abort_unless(Auth::guard('employee')->check() && Auth::guard('employee')->user()->role === 'admin', 403);
+
         $data = $request->validated();
         Employee::create($data);
 
@@ -43,6 +49,8 @@ class EmployeeController extends Controller
      */
     public function show(Employee $employee)
     {
+        abort_unless(Auth::guard('employee')->check() && Auth::guard('employee')->user()->role === 'admin', 403);
+
         return view('employees.show', ['employee' => $employee]);
     }
 
@@ -51,6 +59,8 @@ class EmployeeController extends Controller
      */
     public function edit(Employee $employee)
     {
+        abort_unless(Auth::guard('employee')->check() && Auth::guard('employee')->user()->role === 'admin', 403);
+
         return view('employees.edit', ['employee' => $employee]);
     }
 
@@ -59,7 +69,12 @@ class EmployeeController extends Controller
      */
     public function update(UpdateEmployeeRequest $request, Employee $employee)
     {
+        abort_unless(Auth::guard('employee')->check() && Auth::guard('employee')->user()->role === 'admin', 403);
+
         $data = $request->validated();
+        if (blank($data['password'] ?? null)) {
+            unset($data['password']);
+        }
         $employee->update($data);
 
         return redirect()->route('employees.index')->with('success', 'Employee updated successfully.');
@@ -70,6 +85,8 @@ class EmployeeController extends Controller
      */
     public function destroy(Employee $employee)
     {
+        abort_unless(Auth::guard('employee')->check() && Auth::guard('employee')->user()->role === 'admin', 403);
+
         $employee->delete();
 
         return redirect()->route('employees.index')->with('success', 'Employee deleted successfully.');

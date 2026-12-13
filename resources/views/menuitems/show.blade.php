@@ -11,7 +11,9 @@
         </div>
         <div class="page-actions">
             <a class="button button-secondary" href="{{ route('menuitems.index') }}">Back to menu</a>
-            <a class="button button-primary" href="{{ route('menuitems.edit', $menuItem) }}">Edit item</a>
+            @auth('employee')
+                <a class="button button-primary" href="{{ route('menuitems.edit', $menuItem) }}">Edit item</a>
+            @endauth
         </div>
     </header>
 

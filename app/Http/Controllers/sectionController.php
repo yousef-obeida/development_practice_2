@@ -7,7 +7,7 @@ use App\Http\Requests\UpdateSectionRequest;
 use App\Models\Section;
 use Illuminate\Session\Store;
 
-class sectionController extends Controller
+class SectionController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -67,6 +67,11 @@ class sectionController extends Controller
      */
     public function destroy(Section $section)
     {
+        if ($section->menuItems()->exists()) {
+            return redirect()->route('sections.index')
+                ->with('error', 'Cannot delete a section that still has menu items.');
+        }
+
         $section->delete();
 
         return redirect()->route('sections.index')->with('success', 'Section deleted successfully.');

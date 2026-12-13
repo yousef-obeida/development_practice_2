@@ -2,28 +2,41 @@
 
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\EmployeeAuthController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\SectionController;
 use Illuminate\Support\Facades\Route;
 
+Route::middleware('guest:employee')->group(function () {
+    Route::get('/employees/register', [EmployeeAuthController::class, 'showRegistrationForm'])->name('employees.register');
+    Route::post('/employees/register', [EmployeeAuthController::class, 'register'])->name('employees.register.store');
+    Route::get('/employees/login', [EmployeeAuthController::class, 'showLoginForm'])->name('employees.login');
+    Route::post('/employees/login', [EmployeeAuthController::class, 'login'])->name('employees.login.store');
+});
+
+Route::middleware('auth:employee')->group(function () {
+    Route::get('/employees/me', [EmployeeAuthController::class, 'me'])->name('employees.me');
+    Route::post('/employees/logout', [EmployeeAuthController::class, 'logout'])->name('employees.logout');
+    Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
+    Route::get('/employees/{employee}', [EmployeeController::class, 'show'])->name('employees.show');
+    Route::get('/menuitems/create', [MenuItemController::class, 'create'])->name('menuitems.create');
+    Route::post('/menuitems', [MenuItemController::class, 'store'])->name('menuitems.store');
+    Route::get('/menuitems/edit/{menuItem}', [MenuItemController::class, 'edit'])->name('menuitems.edit');
+    Route::put('/menuitems/{menuItem}', [MenuItemController::class, 'update'])->name('menuitems.update');
+    Route::delete('/menuitems/{menuItem}', [MenuItemController::class, 'destroy'])->name('menuitems.destroy');
+    Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create');
+    Route::post('/employees', [EmployeeController::class, 'store'])->name('employees.store');
+    Route::get('/employees/{employee}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
+    Route::put('/employees/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
+    Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
+    Route::resource('sections', SectionController::class)->except(['index', 'show']);
+});
+
 Route::get('/menuitems', [MenuItemController::class, 'index'])->name('menuitems.index');
-Route::get('/menuitems/create', [MenuItemController::class, 'create'])->name('menuitems.create');
-Route::post('/menuitems', [MenuItemController::class, 'store'])->name('menuitems.store');
 Route::get('/menuitems/{menuItem}', [MenuItemController::class, 'show'])->name('menuitems.show');
-Route::get('/menuitems/edit/{menuItem}', [MenuItemController::class, 'edit'])->name('menuitems.edit');
-Route::put('/menuitems/{menuItem}', [MenuItemController::class, 'update'])->name('menuitems.update');
-Route::delete('/menuitems/{menuItem}', [MenuItemController::class, 'destroy'])->name('menuitems.destroy');
-
-Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
-Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create');
-Route::post('/employees', [EmployeeController::class, 'store'])->name('employees.store');
-Route::get('/employees/{employee}', [EmployeeController::class, 'show'])->name('employees.show');
-Route::get('/employees/{employee}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
-Route::put('/employees/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
-Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
-
-Route::resource('sections', SectionController::class);
+Route::get('/sections', [SectionController::class, 'index'])->name('sections.index');
+Route::get('/sections/{section}', [SectionController::class, 'show'])->name('sections.show');
 
 Route::middleware('guest:customer')->group(function () {
     Route::get('/customer/register', [CustomerController::class, 'showRegistrationForm'])->name('customer.register');
