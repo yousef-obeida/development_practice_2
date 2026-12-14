@@ -59,6 +59,12 @@
                 <span>{{ number_format($total, 2) }}</span>
             </div>
             <p class="muted">Prices are shown in the menu's listed currency.</p>
+            @if ($cartItems->isNotEmpty())
+                <form action="{{ route('cart.checkout') }}" method="POST">
+                    @csrf
+                    <button class="button button-primary" type="submit">Checkout</button>
+                </form>
+            @endif
         </aside>
     </div>
 

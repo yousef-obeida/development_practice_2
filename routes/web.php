@@ -50,6 +50,7 @@ Route::middleware('auth:customer')->group(function () {
     Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
     Route::patch('/cart/{menuItem}', [CartController::class, 'update'])->name('cart.update');
     Route::delete('/cart/{menuItem}', [CartController::class, 'destroy'])->name('cart.destroy');
+    Route::post('/cart/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
     Route::get('/customer/me', [CustomerController::class, 'me'])->name('customer.me');
     Route::post('/customer/logout', [CustomerController::class, 'logout'])->name('customer.logout');
 });

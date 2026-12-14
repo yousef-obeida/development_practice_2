@@ -6,8 +6,10 @@ use App\Http\Requests\AddToCartRequest;
 use App\Http\Requests\UpdateCartRequest;
 use App\Models\Customer;
 use App\Models\MenuItem;
+use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class CartController extends Controller
@@ -58,6 +60,41 @@ class CartController extends Controller
         $this->customer()->carts()->detach($menuItem->id);
 
         return redirect()->route('cart.index')->with('success', 'Item removed from your cart.');
+    }
+
+    public function checkout(): RedirectResponse
+    {
+        $customer = $this->customer();
+        $order = DB::transaction(function () use ($customer): ?Order {
+            $cartItems = $customer->carts()->get();
+
+            if ($cartItems->isEmpty()) {
+                return null;
+            }
+
+            $order = $customer->orders()->create([
+                'total' => $cartItems->sum(fn (MenuItem $menuItem): int => $menuItem->price * $menuItem->pivot->quantity),
+            ]);
+
+            foreach ($cartItems as $cartItem) {
+                $order->items()->create([
+                    'menu_item_id' => $cartItem->id,
+                    'menu_item_name' => $cartItem->name,
+                    'unit_price' => $cartItem->price,
+                    'quantity' => $cartItem->pivot->quantity,
+                ]);
+            }
+
+            $customer->carts()->detach();
+
+            return $order;
+        });
+
+        if ($order === null) {
+            return redirect()->route('cart.index')->with('error', 'Your cart is empty. Add items before checking out.');
+        }
+
+        return redirect()->route('cart.index')->with('success', "Order #{$order->id} placed successfully.");
     }
 
     private function customer(): Customer
